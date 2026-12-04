@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
@@ -10,7 +10,7 @@
 <style>
 :root{--accent:#ff3b30;--top:env(safe-area-inset-top);--bot:env(safe-area-inset-bottom);--barH:132px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.5 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit}
 
 /* 9:16 錄影範圍：看到的就是錄到的 */
@@ -36,50 +36,52 @@ button{font:inherit;color:inherit}
 #buddy[data-shape=square]{aspect-ratio:1/1}
 #buddy[data-shape=round]{aspect-ratio:1/1;border-radius:50%}
 #buddy .face{position:absolute;inset:0;transform-origin:50% 85%}
-#buddy img,#buddy video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+#buddy img,#buddy video,#buddy canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 #buddy.listen .face{animation:listen 7s ease-in-out infinite}
-@keyframes listen{0%,100%{transform:scale(1) translateY(0) rotate(0)}18%{transform:scale(1.006) translateY(1.2%) rotate(-.4deg)}24%{transform:none}
-  30%{transform:scale(1.005) translateY(1%) rotate(-.3deg)}36%{transform:none}60%{transform:scale(1.01) translateY(-.4%) rotate(.6deg)}80%{transform:translateY(.3%) rotate(.2deg)}}
+@keyframes listen{0%,100%{transform:none}18%{transform:translateY(1.2%) rotate(-.4deg)}24%{transform:none}
+  30%{transform:translateY(1%) rotate(-.3deg)}36%{transform:none}60%{transform:translateY(-.4%) rotate(.6deg)}80%{transform:translateY(.3%) rotate(.2deg)}}
 @media (prefers-reduced-motion:reduce){#buddy.listen .face{animation:none}}
 body.crop #buddy{z-index:41;box-shadow:0 0 0 3px #ffd60a}
 body.crop #buddy .face{animation:none}
-#dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.82);display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 24px calc(28px + var(--bot));gap:10px;text-align:center}
+#dim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.82);display:none;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 24px calc(28px + var(--bot));gap:10px;text-align:center;touch-action:none}
 body.crop #dim{display:flex}
 #dim p{margin:0;color:rgba(255,255,255,.75);font-size:15px}
 
-/* 頂部：計時、閃光 */
 #timer{position:fixed;top:calc(var(--top) + 16px);left:50%;transform:translateX(-50%);z-index:10;display:none;
   background:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;padding:2px 12px;border-radius:8px}
 #count{position:fixed;inset:0;z-index:15;display:none;place-items:center;font-size:120px;font-weight:700;text-shadow:0 4px 20px rgba(0,0,0,.5);pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(var(--top) + 60px);transform:translateX(-50%);z-index:60;background:rgba(0,0,0,.75);padding:8px 14px;border-radius:10px;font-size:14px;display:none;white-space:nowrap}
 
-/* 變焦 */
 #zoom{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bot) + var(--barH) + 12px);z-index:10;display:flex;gap:8px;padding:4px;border-radius:20px;background:rgba(0,0,0,.35)}
 #zoom button{min-width:40px;height:34px;border:0;border-radius:17px;background:rgba(0,0,0,.4);font-size:13px;font-weight:600;padding:0 8px}
 #zoom button.on{color:#ffd60a;background:rgba(0,0,0,.65)}
 
-/* 底部控制列 */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:10;height:calc(var(--barH) + var(--bot));padding-bottom:var(--bot);
   display:flex;align-items:center;justify-content:space-around}
-.rb{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer}
+.rb{width:50px;height:50px;border-radius:50%;border:0;background:rgba(255,255,255,.16);display:grid;place-items:center;cursor:pointer;font-size:12px;font-weight:600}
 .rb svg{width:24px;height:24px}
 .rb:disabled{opacity:.3}
+.rb.on{background:rgba(255,214,10,.9);color:#000}
 #rec{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 #rec i{width:62px;height:62px;border-radius:50%;background:var(--accent);transition:all .2s}
 #rec.on i{width:30px;height:30px;border-radius:7px}
 .side{display:flex;gap:14px}
 
-/* 面板 */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(28,28,30,.97);border-radius:20px 20px 0 0;
   padding:18px 20px calc(22px + var(--bot));transform:translateY(105%);transition:transform .25s;max-height:86vh;overflow:auto;touch-action:pan-y}
 .sheet.open{transform:none}
 .sheet h2{margin:0 0 8px;font-size:19px}
 .sheet h3{margin:16px 0 2px;font-size:13px;color:rgba(255,255,255,.55);font-weight:500}
+#beauty{background:rgba(28,28,30,.96);padding-top:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.1);min-height:50px}
 .row label{flex:1}
-.row input[type=range]{flex:1.4;accent-color:#fff}
+.row input[type=range]{flex:1.6;accent-color:#fff}
 .seg{display:flex;background:rgba(255,255,255,.12);border-radius:9px;padding:2px;flex-wrap:wrap}
 .seg button{border:0;background:none;padding:6px 11px;border-radius:7px;font-size:14px}
 .seg button.on{background:rgba(255,255,255,.32)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 2px}
+.chips button{flex:none;border:0;border-radius:16px;padding:7px 14px;background:rgba(255,255,255,.14);font-size:14px}
+.chips button.on{background:#fff;color:#000}
 .btn{display:block;width:100%;padding:14px;border:0;border-radius:12px;background:#fff;color:#000;font-size:17px;font-weight:600;margin-top:10px;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.14);color:#fff}
 input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
@@ -101,7 +103,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
   <div id="safe"><span>IG 文字會蓋住的區域</span></div>
 </div>
 
-<div id="buddy" class="listen"><div class="face" id="face"></div></div>
+<div id="buddy"><div class="face" id="face"></div></div>
 <div id="dim">
   <p>單指拖曳移動照片，雙指縮放，把人放到框的中間</p>
   <button class="btn" id="cropDone">完成</button>
@@ -109,11 +111,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
 
 <div id="timer">00:00</div>
 <div id="count"></div>
+<div id="toast"></div>
 <div id="zoom"></div>
 
 <div id="bar">
   <div class="side">
     <button class="rb" id="pickBtn" aria-label="換對方的照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg></button>
+    <button class="rb" id="beautyBtn" aria-label="美肌">美肌</button>
   </div>
   <button id="rec" aria-label="開始錄影"><i></i></button>
   <div class="side">
@@ -124,6 +128,13 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
 
 <input type="file" id="file" accept="image/*,video/*" hidden>
 
+<section class="sheet" id="beauty">
+  <div class="row" style="border:0"><label for="smooth">磨皮</label><input type="range" id="smooth" min="0" max="100"></div>
+  <div class="row"><label for="bright">亮膚</label><input type="range" id="bright" min="0" max="100"></div>
+  <div class="chips" id="filters"></div>
+  <button class="btn" id="closeBeauty">完成</button>
+</section>
+
 <section class="sheet" id="settings">
   <h2>設定</h2>
   <h3>對方的畫面</h3>
@@ -131,8 +142,9 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
     <div class="seg" id="shape"><button data-v="rect">3:4</button><button data-v="tall">9:16</button><button data-v="square">方形</button><button data-v="round">圓形</button></div></div>
   <div class="row"><label for="size">外框大小</label><input type="range" id="size" min="20" max="95" value="44"></div>
   <div class="row"><label for="opacity">透明度</label><input type="range" id="opacity" min="30" max="100" value="100"></div>
-  <div class="row"><label for="listen">聆聽動作（輕微點頭）</label><input type="checkbox" id="listen" checked></div>
-  <div class="row"><label for="show">顯示對方</label><input type="checkbox" id="show" checked></div>
+  <div class="row"><label for="alive">會眨眼、轉頭</label><input type="checkbox" id="alive"></div>
+  <div class="row"><label for="react">聽到你說話會點頭、微笑</label><input type="checkbox" id="react"></div>
+  <div class="row"><label for="show">顯示對方</label><input type="checkbox" id="show"></div>
   <button class="btn ghost" id="cropBtn">裁切／放大照片裡的人</button>
   <button class="btn ghost" id="resetPos">把外框放回鏡頭旁邊</button>
   <h3>錄影</h3>
@@ -143,7 +155,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
   <div class="row"><label for="safeOn">顯示 IG Reels 安全範圍</label><input type="checkbox" id="safeOn"></div>
   <div class="row" id="torchRow" hidden><label for="torch">補光燈（後鏡頭）</label><input type="checkbox" id="torch"></div>
   <button class="btn" id="closeSet">完成</button>
-  <p class="hint">影片固定是直式 9:16（1080×1920），可以直接發 IG Reels 和限動。對方的照片不會錄進影片。</p>
+  <p class="hint">影片固定是直式 9:16（1080×1920），美肌會一起錄進去；對方的照片不會錄進影片。臉部辨識在手機上進行，照片不會上傳。</p>
 </section>
 
 <section class="sheet" id="result">
@@ -156,7 +168,7 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
 
 <div id="start">
   <h1>對著一個人說話，<br>而不是對著鏡頭</h1>
-  <p>選一張你想說話的人的照片，放在鏡頭旁邊。錄影時看著他講就好，他的照片不會錄進影片。</p>
+  <p>選一張你想說話的人的照片，放在鏡頭旁邊。他會眨眼、聽你說話時點頭。他的照片不會錄進影片。</p>
   <button class="btn" id="go">開啟相機</button>
   <p id="err"></p>
 </div>
@@ -164,26 +176,38 @@ input[type=checkbox]{width:24px;height:24px;accent-color:#34c759}
 <script>
 {
 const $=id=>document.getElementById(id);
-const src=$('src'), out=$('out'), ctx=out.getContext('2d'), buddy=$('buddy'), face=$('face');
+const src=$('src'), out=$('out'), buddy=$('buddy'), face=$('face');
 const W=1080, H=1920;
 let stream=null, recorder=null, chunks=[], t0=0, tick=null, blob=null, wake=null, counting=null;
 let facing='user', lenses=[], lens=null, zoomV=1, nativeZoom=null;
 
-const S=Object.assign({x:null,y:null,w:44,shape:'rect',opacity:100,listen:true,show:true,iz:1,ix:0,iy:0,delay:0,mirror:false,grid:false,safe:false},
+const S=Object.assign({x:null,y:null,w:44,shape:'rect',opacity:100,alive:true,react:true,show:true,iz:1,ix:0,iy:0,delay:0,mirror:false,grid:false,safe:false,
+  smooth:50,bright:30,filter:'none'},
   (()=>{try{return JSON.parse(localStorage.getItem('buddy-settings'))||{}}catch(e){return{}}})());
 const save=()=>{try{localStorage.setItem('buddy-settings',JSON.stringify(S))}catch(e){}};
+let toastT=null;
+function toast(t,ms=2200){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toastT);if(ms)toastT=setTimeout(()=>e.style.display='none',ms)}
+
+/* 擋掉 Safari 自己的雙指放大與雙擊放大 */
+for(const t of['gesturestart','gesturechange','gestureend'])document.addEventListener(t,e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||!e.target.closest('.sheet'))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 
 /* ---------- 照片存在手機裡，下次打開還在 ---------- */
 const db=new Promise(r=>{try{const q=indexedDB.open('buddy',1);q.onupgradeneeded=()=>q.result.createObjectStore('m');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
-async function putMedia(f){const d=await db;if(d)d.transaction('m','readwrite').objectStore('m').put(f,'media')}
-async function getMedia(){const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('m').objectStore('m').get('media');q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})}
-let mediaEl=null;
-function showMedia(f){
-  face.textContent='';
+async function dbPut(k,v){const d=await db;if(d)d.transaction('m','readwrite').objectStore('m').put(v,k)}
+async function dbGet(k){const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('m').objectStore('m').get(k);q.onsuccess=()=>r(q.result??null);q.onerror=()=>r(null)})}
+
+let mediaEl=null, imgEl=null;
+async function showMedia(f,lm,ready){
+  face.textContent='';portrait.off();imgEl=null;
   const url=URL.createObjectURL(f);
-  if(f.type.startsWith('video')){mediaEl=document.createElement('video');Object.assign(mediaEl,{src:url,muted:true,loop:true,autoplay:true,playsInline:true});mediaEl.setAttribute('playsinline','');mediaEl.play().catch(()=>{})}
-  else{mediaEl=document.createElement('img');mediaEl.src=url;mediaEl.alt='對方'}
-  face.appendChild(mediaEl);applyLook();
+  if(f.type.startsWith('video')){mediaEl=document.createElement('video');Object.assign(mediaEl,{src:url,muted:true,loop:true,autoplay:true,playsInline:true});mediaEl.setAttribute('playsinline','');face.appendChild(mediaEl);mediaEl.play().catch(()=>{});applyLook();ready?.();return}
+  imgEl=new Image();imgEl.src=url;await imgEl.decode().catch(()=>{});
+  mediaEl=imgEl;face.appendChild(imgEl);applyLook();ready?.();
+  if(lm===undefined)lm=await detectFace(imgEl);
+  if(lm){await dbPut('lm',lm);portrait.on(imgEl,lm)}
+  applyLook();
 }
 
 /* ---------- 外觀與位置 ---------- */
@@ -191,15 +215,18 @@ let crop=false;
 function clampImg(){const m=(S.iz-1)/2*100;S.ix=Math.max(-m,Math.min(m,S.ix));S.iy=Math.max(-m,Math.min(m,S.iy))}
 function applyLook(){
   buddy.dataset.shape=S.shape;
-  buddy.classList.toggle('listen',S.listen);
+  buddy.classList.toggle('listen',S.alive&&!portrait.active);
   buddy.style.opacity=crop?1:S.opacity/100;
   buddy.style.display=((S.show||crop)&&mediaEl)?'block':'none';
   if(mediaEl){clampImg();mediaEl.style.transform=`translate(${S.ix}%,${S.iy}%) scale(${S.iz})`}
-  $('size').value=S.w;$('opacity').value=S.opacity;$('listen').checked=S.listen;$('show').checked=S.show;
-  $('mirror').checked=S.mirror;$('gridOn').checked=S.grid;$('safeOn').checked=S.safe;
+  $('size').value=S.w;$('opacity').value=S.opacity;$('smooth').value=S.smooth;$('bright').value=S.bright;
+  for(const k of['alive','react','show','mirror'])$(k).checked=S[k];
+  $('gridOn').checked=S.grid;$('safeOn').checked=S.safe;
   $('grid').classList.toggle('show',S.grid);$('safe').classList.toggle('show',S.safe);
   for(const [id,v] of [['shape',S.shape],['delay',String(S.delay)]])for(const b of $(id).children)b.classList.toggle('on',b.dataset.v===v);
-  $('out').classList.toggle('flip',facing==='user'&&!S.mirror);
+  for(const b of $('filters').children)b.classList.toggle('on',b.dataset.v===S.filter);
+  $('beautyBtn').classList.toggle('on',S.smooth>0||S.bright>0||S.filter!=='none');
+  out.classList.toggle('flip',facing==='user'&&!S.mirror);
   if(buddy.style.display==='none')return;
   const vw=innerWidth,vh=innerHeight;
   if(crop){
@@ -210,74 +237,252 @@ function applyLook(){
   buddy.style.width=S.w+'vw';
   const r=buddy.getBoundingClientRect();
   if(S.x==null){S.x=(vw-r.width)/2;S.y=56}
-  S.x=Math.min(Math.max(S.x,-r.width*.3),vw-r.width*.7);
-  S.y=Math.min(Math.max(S.y,0),vh-r.height-120);
+  S.x=Math.min(Math.max(S.x,-r.width*.4),vw-r.width*.6);
+  S.y=Math.min(Math.max(S.y,-r.height*.3),vh-r.height*.6);
   buddy.style.transform=`translate(${S.x}px,${S.y}px)`;
 }
 
-/* 平常：拖曳移動外框、雙指縮放外框。裁切模式：拖曳移動照片、雙指放大照片。雙擊照片進入裁切。 */
-const pts=new Map();let base=null,lastTap=0;
-const dist=p=>Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
-function begin(){const p=[...pts.values()];base={x:S.x,y:S.y,w:S.w,iz:S.iz,ix:S.ix,iy:S.iy,p,d:p.length>=2?dist(p):0,
-  bw:buddy.getBoundingClientRect().width,bh:buddy.getBoundingClientRect().height}}
-buddy.addEventListener('pointerdown',e=>{
-  buddy.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});begin();
-  if(!crop&&pts.size===1){const n=Date.now();if(n-lastTap<300)enterCrop();lastTap=n}
-});
-buddy.addEventListener('pointermove',e=>{
-  if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const p=[...pts.values()];
+/* ---------- 手勢 ----------
+   平常：單指拖曳移動外框，雙指縮放外框（第二根手指可以放在框外）。
+   裁切模式：單指拖曳照片，雙指以兩指中心放大縮小。快速點兩下照片進入裁切。 */
+const pts=new Map();let base=null;let tapA=0,tapStart=null;
+const cen=p=>({x:p.reduce((a,b)=>a+b.x,0)/p.length,y:p.reduce((a,b)=>a+b.y,0)/p.length});
+const dist=p=>p.length<2?0:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+function rebase(){
+  const p=[...pts.values()];if(!p.length){base=null;return}
+  const r=buddy.getBoundingClientRect();
+  base={x:S.x,y:S.y,w:S.w,iz:S.iz,ix:S.ix,iy:S.iy,c:cen(p),d:dist(p),bw:r.width,bh:r.height,fc:{x:r.left+r.width/2,y:r.top+r.height/2}};
+}
+function addPt(e){if(pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});rebase()}
+buddy.addEventListener('pointerdown',e=>{e.preventDefault();addPt(e);if(pts.size===1)tapStart={x:e.clientX,y:e.clientY,t:Date.now()}});
+$('dim').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();addPt(e)});
+addEventListener('pointerdown',e=>{if(pts.size&&!e.target.closest('button'))addPt(e)},true);
+addEventListener('pointermove',e=>{
+  if(!pts.has(e.pointerId)||!base)return;
+  pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const p=[...pts.values()],c=cen(p),d=dist(p);
+  const k=base.d&&d?d/base.d:1;
   if(crop){
-    if(p.length===1){S.ix=base.ix+(p[0].x-base.p[0].x)/base.bw*100;S.iy=base.iy+(p[0].y-base.p[0].y)/base.bh*100}
-    else if(base.d){S.iz=Math.min(6,Math.max(1,base.iz*dist(p)/base.d))}
+    const iz=Math.min(8,Math.max(1,base.iz*k));
+    const t0x=base.ix/100*base.bw,t0y=base.iy/100*base.bh;
+    const qx=(base.c.x-base.fc.x-t0x)/base.iz,qy=(base.c.y-base.fc.y-t0y)/base.iz;
+    S.iz=iz;S.ix=(c.x-base.fc.x-iz*qx)/base.bw*100;S.iy=(c.y-base.fc.y-iz*qy)/base.bh*100;
   }else{
-    if(p.length===1){S.x=base.x+p[0].x-base.p[0].x;S.y=base.y+p[0].y-base.p[0].y}
-    else if(base.d){S.w=Math.min(95,Math.max(20,base.w*dist(p)/base.d))}
+    const w=Math.min(95,Math.max(20,base.w*k)),kk=w/base.w;
+    S.w=w;S.x=c.x-(base.c.x-base.x)*kk;S.y=c.y-(base.c.y-base.y)*kk;
   }
   applyLook();
-});
-const end=e=>{pts.delete(e.pointerId);begin();save()};
-buddy.addEventListener('pointerup',end);buddy.addEventListener('pointercancel',end);
+},{passive:true});
+function upPt(e){
+  if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);rebase();save();
+  if(!crop&&!pts.size&&tapStart&&Date.now()-tapStart.t<250&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)<10){
+    const n=Date.now();if(n-tapA<350){tapA=0;enterCrop()}else tapA=n;
+  }
+  if(!pts.size)tapStart=null;
+}
+addEventListener('pointerup',upPt);addEventListener('pointercancel',upPt);
 function enterCrop(){if(!mediaEl)return;crop=true;document.body.classList.add('crop');$('settings').classList.remove('open');applyLook()}
-$('cropDone').onclick=()=>{crop=false;document.body.classList.remove('crop');save();applyLook()};
+$('cropDone').onclick=()=>{crop=false;document.body.classList.remove('crop');save();applyLook();
+  if(imgEl&&!portrait.active&&S.iz>1.2)retryDetectInCrop()};
 addEventListener('resize',()=>applyLook());
 
-/* ---------- 相機：一律取得直式畫面 ---------- */
+/* ---------- 臉部辨識（在手機上跑，不上傳） ---------- */
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+let landmarker=null;
+async function getLandmarker(){
+  if(landmarker)return landmarker;
+  const v=await import(MP+'/vision_bundle.mjs');
+  const fs=await v.FilesetResolver.forVisionTasks(MP+'/wasm');
+  landmarker=await v.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'IMAGE',numFaces:1});
+  return landmarker;
+}
+const LM_IDX=[159,145,33,133,386,374,362,263,105,334,61,291,13,14,152,10,234,454,1,70,300];
+function detectIn(img,sx,sy,sw,sh){
+  const c=document.createElement('canvas');const sc=Math.min(1,1024/Math.max(sw,sh))*(Math.max(sw,sh)<400?2:1);
+  c.width=Math.round(sw*sc);c.height=Math.round(sh*sc);c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,c.width,c.height);
+  const r=landmarker.detect(c);const f=r.faceLandmarks?.[0];if(!f)return null;
+  const o={};for(const i of LM_IDX)o[i]=[sx+f[i].x*sw,sy+f[i].y*sh];return o;
+}
+async function detectFace(img){
+  toast('正在找照片裡的臉…',0);
+  try{
+    await getLandmarker();
+    const w=img.naturalWidth,h=img.naturalHeight;
+    let lm=detectIn(img,0,0,w,h);
+    if(!lm){const s=Math.min(w,h)*.55;
+      outer:for(const fy of[.1,.3,0,.5])for(const fx of[.5,.25,.75,0,1]){lm=detectIn(img,(w-s)*fx,Math.min(h-s,h*fy),s,s);if(lm)break outer}}
+    toast(lm?'找到臉了，他會眨眼和點頭':'找不到清楚的臉，先放大照片裡的人再試',lm?2000:3500);
+    return lm;
+  }catch(e){toast('臉部辨識載入失敗，照片會用簡單動作',3000);return null}
+}
+async function retryDetectInCrop(){
+  const w=imgEl.naturalWidth,h=imgEl.naturalHeight;
+  const ar=buddy.getBoundingClientRect(),cs=Math.max(ar.width/w,ar.height/h);
+  const vw=ar.width/(cs*S.iz),vh=ar.height/(cs*S.iz);
+  const cx=w/2-S.ix/100*ar.width/(cs*S.iz),cy=h/2-S.iy/100*ar.height/(cs*S.iz);
+  toast('正在找照片裡的臉…',0);
+  try{await getLandmarker();const lm=detectIn(imgEl,Math.max(0,cx-vw/2),Math.max(0,cy-vh/2),Math.min(w,vw),Math.min(h,vh));
+    if(lm){await dbPut('lm',lm);portrait.on(imgEl,lm);applyLook();toast('找到臉了，他會眨眼和點頭')}else toast('還是找不到臉，照片會用簡單動作',3000);
+  }catch(e){toast('臉部辨識載入失敗',3000)}
+}
+
+/* ---------- 會動的人像：用網格變形做眨眼、轉頭、點頭、微笑、挑眉 ---------- */
+const portrait=(()=>{
+  const cv=document.createElement('canvas');
+  let gl=null,prog=null,U={},nIdx=0,raf=0,img=null,G=null,active=false;
+  const VS=`attribute vec2 p;uniform vec2 sz;uniform vec4 eL,eR;uniform vec2 eW;uniform float blink;
+  uniform vec4 mc;uniform float mr,smile;uniform vec4 bw;uniform float brr,brow;
+  uniform vec2 pivot,fc,shift;uniform float fr,ang,breathe;varying vec2 uv;
+  float eyeY(float y,float x,vec4 e,float rx){
+    float dd=(x-e.x)/rx;float wx=exp(-dd*dd*1.6);float u2=e.z+blink*wx*(e.w-e.z);
+    if(y>=e.y&&y<=e.z)return e.y+(y-e.y)*(u2-e.y)/(e.z-e.y);
+    if(y>e.z&&y<=e.w)return u2+(y-e.z)*(e.w-u2)/(e.w-e.z);
+    return y;}
+  void main(){uv=p/sz;vec2 q=p;
+    q.y=eyeY(q.y,q.x,eL,eW.x);q.y=eyeY(q.y,q.x,eR,eW.y);
+    vec2 b1=q-bw.xy,b2=q-bw.zw;float wb=exp(-dot(b1,b1)/(brr*brr))+exp(-dot(b2,b2)/(brr*brr));q.y-=brow*brr*.3*wb;
+    vec2 d1=q-mc.xy,d2=q-mc.zw;float w1=exp(-dot(d1,d1)/(mr*mr)),w2=exp(-dot(d2,d2)/(mr*mr));
+    q+=smile*mr*vec2(-.12*w1+.12*w2,-.2*(w1+w2));
+    vec2 f=q-fc;float wf=exp(-dot(f,f)/(fr*fr));vec2 r=q-pivot;float a=ang*wf;
+    q=pivot+vec2(cos(a)*r.x-sin(a)*r.y,sin(a)*r.x+cos(a)*r.y)+shift*wf;
+    vec2 bc=vec2(sz.x*.5,sz.y);q=bc+(q-bc)*(1.+breathe);
+    gl_Position=vec4(q.x/sz.x*2.-1.,1.-q.y/sz.y*2.,0.,1.);}`;
+  const FS=`precision mediump float;varying vec2 uv;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,uv);}`;
+  function init(){
+    gl=cv.getContext('webgl',{premultipliedAlpha:false,preserveDrawingBuffer:true});if(!gl)return false;
+    prog=mkProg(gl,VS,FS);gl.useProgram(prog);
+    for(const n of['sz','eL','eR','eW','blink','mc','mr','smile','bw','brr','brow','pivot','fc','shift','fr','ang','breathe'])U[n]=gl.getUniformLocation(prog,n);
+    return true;
+  }
+  function lines(len,step,dense){const s=new Set();for(let v=0;v<=len;v+=step)s.add(Math.round(v*10)/10);s.add(len);
+    for(const [a,b,n] of dense)for(let i=0;i<=n;i++){const v=a+(b-a)*i/n;if(v>0&&v<len)s.add(Math.round(v*10)/10)}
+    return[...s].sort((a,b)=>a-b)}
+  function on(im,lm){
+    if(!gl&&!init())return;
+    img=im;const w=im.naturalWidth,h=im.naturalHeight;const sc=Math.min(1,2048/Math.max(w,h));
+    cv.width=Math.round(w*sc);cv.height=Math.round(h*sc);
+    const P=i=>[lm[i][0]*sc,lm[i][1]*sc];
+    const eye=(u,l,c1,c2)=>{const U_=P(u),L=P(l),A=P(c1),B=P(c2);const ew=Math.abs(A[0]-B[0]);const up=U_[1],lo=Math.max(L[1],up+ew*.12);
+      return{cx:(A[0]+B[0])/2,top:up-Math.max(lo-up,ew*.2)*1.7,up,lo,rx:ew*.62,ew}};
+    const eL=eye(159,145,33,133),eR=eye(386,374,362,263);
+    const m1=P(61),m2=P(291);const mw=Math.abs(m2[0]-m1[0]);const ml=m1[0]<m2[0]?m1:m2,mrr=m1[0]<m2[0]?m2:m1;
+    const chin=P(152),fore=P(10),fl=P(234),fri=P(454),nose=P(1),br1=P(105),br2=P(334);
+    const fh=Math.hypot(chin[0]-fore[0],chin[1]-fore[1]),fw=Math.abs(fri[0]-fl[0]);
+    G={eL,eR,ml,mrr,mw,chin,fh,fw,nose,br1,br2};
+    // 網格：整體均勻，眼睛、嘴巴附近加密
+    const dx=[],dy=[];
+    for(const e of[eL,eR]){dx.push([e.cx-e.rx*1.8,e.cx+e.rx*1.8,24]);dy.push([e.top-(e.lo-e.top)*.3,e.lo+(e.lo-e.top)*.4,28])}
+    dx.push([ml[0]-mw*.4,mrr[0]+mw*.4,16]);dy.push([Math.min(ml[1],mrr[1])-mw*.4,Math.max(ml[1],mrr[1])+mw*.4,12]);
+    const X=lines(cv.width,cv.width/70,dx),Y=lines(cv.height,cv.height/90,dy);
+    const v=new Float32Array(X.length*Y.length*2);let k=0;for(const y of Y)for(const x of X){v[k++]=x;v[k++]=y}
+    const nx=X.length,ix=[];for(let j=0;j<Y.length-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i;ix.push(a,a+1,a+nx,a+1,a+nx+1,a+nx)}
+    const big=v.length/2>65535;const ext=big&&gl.getExtension('OES_element_index_uint');
+    if(big&&!ext)return;
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(ix):new Uint16Array(ix),gl.STATIC_DRAW);
+    nIdx=ix.length;G.big=big;
+    const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+    for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+    const tc=document.createElement('canvas');tc.width=cv.width;tc.height=cv.height;tc.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,tc);
+    gl.viewport(0,0,cv.width,cv.height);
+    gl.uniform2f(U.sz,cv.width,cv.height);
+    gl.uniform4f(U.eL,eL.cx,eL.top,eL.up,eL.lo);gl.uniform4f(U.eR,eR.cx,eR.top,eR.up,eR.lo);gl.uniform2f(U.eW,eL.rx,eR.rx);
+    gl.uniform4f(U.mc,ml[0],ml[1],mrr[0],mrr[1]);gl.uniform1f(U.mr,mw*.42);
+    gl.uniform4f(U.bw,br1[0],br1[1],br2[0],br2[1]);gl.uniform1f(U.brr,(eL.ew+eR.ew)*.45);
+    gl.uniform2f(U.pivot,chin[0],chin[1]+fh*.35);gl.uniform2f(U.fc,(fl[0]+fri[0])/2,(chin[1]+fore[1])/2);gl.uniform1f(U.fr,fh*1.05);
+    face.replaceChildren(cv);mediaEl=cv;active=true;anim.reset();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+  }
+  function off(){active=false;cancelAnimationFrame(raf)}
+  function loop(t){
+    raf=requestAnimationFrame(loop);
+    if(buddy.style.display==='none'||document.hidden)return;
+    const a=anim.step(t/1000);
+    gl.uniform1f(U.blink,a.blink);gl.uniform1f(U.smile,a.smile);gl.uniform1f(U.brow,a.brow);
+    gl.uniform1f(U.ang,a.ang);gl.uniform2f(U.shift,a.sx*G.fw,a.sy*G.fh);gl.uniform1f(U.breathe,a.breathe);
+    gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES,nIdx,G.big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,0);
+  }
+  return{on,off,get active(){return active}};
+})();
+
+/* ---------- 人像的動作與聽到聲音的反應 ---------- */
+const voice={an:null,buf:null,ctx:null,src:null,level:0,floor:.01};
+function hookVoice(){
+  try{
+    voice.ctx=voice.ctx||new (window.AudioContext||window.webkitAudioContext)();voice.ctx.resume();
+    const tr=stream.getAudioTracks()[0];if(!tr)return;
+    voice.src?.disconnect();voice.src=voice.ctx.createMediaStreamSource(new MediaStream([tr]));
+    voice.an=voice.ctx.createAnalyser();voice.an.fftSize=1024;voice.buf=new Float32Array(1024);voice.src.connect(voice.an);
+  }catch(e){}
+}
+function readLevel(){
+  if(!voice.an)return 0;voice.an.getFloatTimeDomainData(voice.buf);let s=0;for(const v of voice.buf)s+=v*v;
+  const l=Math.sqrt(s/voice.buf.length);voice.level=voice.level*.7+l*.3;
+  voice.floor=voice.level<voice.floor?voice.floor*.9+voice.level*.1:voice.floor*.999+voice.level*.001;
+  return voice.level;
+}
+const anim=(()=>{
+  let st;const ease=(c,tg,k)=>c+(tg-c)*k;
+  function reset(){st={blinkAt:0,blinkT:-9,smile:.12,smT:.12,brow:0,brT:0,nods:[],nextNod:0,speakStart:0,lastSpeak:0,reacted:true,lean:0,last:0}}
+  function step(t){
+    const s=st,dt=Math.min(.1,t-(s.last||t));s.last=t;
+    if(!S.alive)return{blink:0,smile:.12,brow:0,ang:0,sx:0,sy:0,breathe:0};
+    // 眨眼：每 2～6 秒一次，偶爾連眨兩下
+    if(!s.blinkAt)s.blinkAt=t+1.5;
+    if(t>=s.blinkAt){s.blinkT=t;s.blinkAt=t+2+Math.random()*4;if(Math.random()<.15)s.blinkAt=t+.35}
+    const bt=(t-s.blinkT)/.16;const blink=bt<0||bt>1.6?0:bt<.5?bt*2:Math.max(0,1-(bt-.5)/1.1);
+    // 聲音
+    let speaking=false;
+    if(S.react){const l=readLevel();speaking=l>Math.max(.012,voice.floor*3)}
+    if(speaking){if(!s.lastSpeak||t-s.lastSpeak>1.2)s.speakStart=t;s.lastSpeak=t;s.reacted=false;
+      if(t>s.nextNod){s.nods.push({t,a:.55+Math.random()*.35});s.nextNod=t+1.6+Math.random()*2.4}}
+    const quiet=t-s.lastSpeak;
+    if(S.react&&!s.reacted&&quiet>.7&&s.lastSpeak-s.speakStart>1){s.reacted=true;
+      s.nods.push({t,a:1},{t:t+.55,a:.7});s.smileUntil=t+1.8;s.browUntil=t+.9}
+    s.smT=t<(s.smileUntil||0)?.85:speaking?.3:.15;s.brT=t<(s.browUntil||0)?1:0;
+    s.smile=ease(s.smile,s.smT,dt*3);s.brow=ease(s.brow,s.brT,dt*6);
+    s.lean=ease(s.lean,speaking||quiet<2?1:0,dt*1.5);
+    let nod=0;s.nods=s.nods.filter(n=>t-n.t<.6);for(const n of s.nods){const u=(t-n.t)/.6;if(u>=0)nod+=n.a*Math.sin(Math.PI*u)}
+    const ang=(Math.sin(t*.37)*.9+Math.sin(t*.19+1)*.6)*.022+s.lean*.03;
+    const sx=(Math.sin(t*.29)*.6+Math.sin(t*.13+2)*.4)*.018;
+    const sy=nod*.035+Math.sin(t*.5)*.004;
+    return{blink,smile:s.smile,brow:s.brow,ang,sx,sy,breathe:Math.sin(t*1.6)*.004};
+  }
+  reset();return{step,reset};
+})();
+
+/* ---------- 相機 ---------- */
 async function getStream(c){return navigator.mediaDevices.getUserMedia({video:c,audio:{echoCancellation:true,noiseSuppression:true}})}
 async function startCam(){
   if(stream)stream.getTracks().forEach(t=>t.stop());
-  const base=lens?{deviceId:{exact:lens}}:{facingMode:facing};
-  stream=await getStream({...base,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}});
+  const b=lens?{deviceId:{exact:lens}}:{facingMode:facing};
+  stream=await getStream({...b,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:30}});
   src.srcObject=stream;await src.play().catch(()=>{});
   await new Promise(r=>src.videoWidth?r():src.addEventListener('loadedmetadata',r,{once:true}));
-  // 手機直拿卻拿到橫的畫面，就換一組條件再要一次
   if(src.videoWidth>src.videoHeight&&innerHeight>innerWidth){
     stream.getTracks().forEach(t=>t.stop());
-    stream=await getStream({...base,width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16},frameRate:{ideal:30}});
+    stream=await getStream({...b,width:{ideal:1080},height:{ideal:1920},aspectRatio:{ideal:9/16},frameRate:{ideal:30}});
     src.srcObject=stream;await src.play().catch(()=>{});
     await new Promise(r=>setTimeout(r,300));
   }
-  const tr=stream.getVideoTracks()[0];
-  const caps=tr.getCapabilities?.()||{};
+  const tr=stream.getVideoTracks()[0];const caps=tr.getCapabilities?.()||{};
   nativeZoom=caps.zoom&&caps.zoom.max>caps.zoom.min?caps.zoom:null;
   $('torchRow').hidden=!caps.torch;$('torch').checked=false;
-  zoomV=1;
-  await listLenses();buildZoom();applyLook();
+  zoomV=1;hookVoice();await listLenses();buildZoom();applyLook();
 }
 async function listLenses(){
-  try{const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput');
-    lenses=d.filter(x=>/ultra|超廣角|超广角/i.test(x.label));
-  }catch(e){lenses=[]}
+  try{lenses=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='videoinput'&&/ultra|超廣角|超广角/i.test(x.label))}catch(e){lenses=[]}
 }
 function buildZoom(){
   const z=$('zoom');const opts=[];
   if(facing==='environment'&&lenses.length)opts.push({t:'.5',uw:true});
-  opts.push({t:'1',v:1},{t:'2',v:2});
-  if(facing==='environment')opts.push({t:'3',v:3});
-  z.innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o.t}×</button>`).join('');
+  opts.push({t:'1',v:1},{t:'2',v:2});if(facing==='environment')opts.push({t:'3',v:3});
+  z.innerHTML=opts.map(o=>`<button>${o.t}×</button>`).join('');
   const isUW=!!lens;
-  [...z.children].forEach((b,i)=>{const o=opts[i];b.classList.toggle('on',o.uw?isUW:(!isUW&&o.v===zoomV));
-    b.onclick=async()=>{if(recorder?.state==='recording'&&(o.uw||isUW))return;
+  [...z.children].forEach((bt,i)=>{const o=opts[i];bt.classList.toggle('on',o.uw?isUW:(!isUW&&o.v===zoomV));
+    bt.onclick=async()=>{if(recorder?.state==='recording'&&(o.uw||isUW))return;
       if(o.uw){lens=lenses[0].deviceId;await startCam();return}
       if(isUW){lens=null;await startCam()}
       setZoom(o.v)}});
@@ -289,26 +494,71 @@ async function setZoom(v){
 }
 $('torch').onchange=async e=>{try{await stream.getVideoTracks()[0].applyConstraints({advanced:[{torch:e.target.checked}]})}catch(err){e.target.checked=false}};
 
-/* ---------- 把相機畫成 9:16 畫面（預覽與錄影共用） ---------- */
+/* ---------- 9:16 畫面 + 美肌（GPU 處理，預覽與錄影共用） ---------- */
+function mkProg(g,vs,fs){const p=g.createProgram();for(const [t,s] of[[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){const sh=g.createShader(t);g.shaderSource(sh,s);g.compileShader(sh);
+  if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(sh));g.attachShader(p,sh)}g.linkProgram(p);return p}
+const FILTERS=[
+  {v:'none',t:'原色',m:[1,0,0,0,1,0,0,0,1],o:[0,0,0]},
+  {v:'warm',t:'暖陽',m:[1.06,0,0,0,1.01,0,0,0,.9],o:[.012,.006,0]},
+  {v:'fresh',t:'清新',m:[.97,0,0,0,1.02,0,0,0,1.06],o:[.02,.025,.03]},
+  {v:'rosy',t:'粉嫩',m:[1.05,0,0,0,.99,0,0,0,1.02],o:[.025,.01,.02]},
+  {v:'film',t:'底片',m:null,o:[.07,.06,.05]},
+  {v:'mono',t:'黑白',m:[.299,.587,.114,.299,.587,.114,.299,.587,.114],o:[0,0,0]},
+];
+{const s=.78,L=[.299,.587,.114],d=[1.05,1,.9];const m=[];for(let r=0;r<3;r++)for(let c=0;c<3;c++)m.push(((1-s)*L[c]+(r===c?s:0))*d[r]*.86);FILTERS[4].m=m}
+$('filters').innerHTML=FILTERS.map(f=>`<button data-v="${f.v}">${f.t}</button>`).join('');
+
+const gl=out.getContext('webgl',{preserveDrawingBuffer:true,alpha:false,antialias:false});
+let ctx2=null,BU={};
+if(gl){
+  const prog=mkProg(gl,
+  `attribute vec2 a;uniform vec2 sc;uniform float fl;varying vec2 v;void main(){vec2 p=(a+1.)*.5;v=.5+(p-.5)*sc;if(fl>.5)v.x=1.-v.x;gl_Position=vec4(a,0.,1.);}`,
+  `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 px;uniform float sm,br;uniform mat3 cm;uniform vec3 co;
+  void main(){vec3 c=texture2D(t,v).rgb;vec3 o=c;
+    float Y=dot(c,vec3(.299,.587,.114));float cb=(c.b-Y)*.564+.5,cr=(c.r-Y)*.713+.5;
+    float skin=smoothstep(.505,.535,cr)*(1.-smoothstep(.66,.70,cr))*smoothstep(.29,.33,cb)*(1.-smoothstep(.50,.53,cb));
+    if(sm>0.){vec3 s=c;float ws=1.;
+      for(int i=0;i<8;i++){float an=float(i)*.7854;vec2 d=vec2(cos(an),sin(an))*px;
+        for(int j=1;j<=2;j++){vec3 q=texture2D(t,v+d*float(j)).rgb;vec3 df=q-c;float w=exp(-dot(df,df)*90.);s+=q*w;ws+=w;}}
+      o=mix(c,s/ws,sm*mix(.25,1.,skin));}
+    if(br>0.){float b=1.+br*3.;vec3 l=log(o*(b-1.)+1.)/log(b);o=mix(o,l,mix(.55,1.,skin));o+=skin*br*vec3(.018,.004,.006);}
+    o=cm*o+co;gl_FragColor=vec4(clamp(o,0.,1.),1.);}`);
+  gl.useProgram(prog);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const al=gl.getAttribLocation(prog,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+  const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
+  for(const [a,b] of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,a,b);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+  for(const n of['sc','fl','px','sm','br','cm','co'])BU[n]=gl.getUniformLocation(prog,n);
+  gl.viewport(0,0,W,H);
+}else ctx2=out.getContext('2d');
+
 function draw(){
-  const sw=src.videoWidth,sh=src.videoHeight;
-  if(sw&&sh){
-    const dz=nativeZoom?1:zoomV;
-    const s=Math.max(W/sw,H/sh)*dz, dw=sw*s, dh=sh*s;
-    ctx.save();
-    if(facing==='user'&&S.mirror){ctx.translate(W,0);ctx.scale(-1,1)}
-    ctx.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);
-    ctx.restore();
-  }
   requestAnimationFrame(draw);
+  const sw=src.videoWidth,sh=src.videoHeight;if(!sw||!sh||src.readyState<2)return;
+  const dz=nativeZoom?1:zoomV;const s=Math.max(W/sw,H/sh)*dz;
+  const mir=facing==='user'&&S.mirror;
+  if(gl){
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);
+    gl.uniform2f(BU.sc,W/(sw*s),H/(sh*s));gl.uniform1f(BU.fl,mir?1:0);
+    const r=Math.max(sw,sh)*.0032/dz;gl.uniform2f(BU.px,r/sw,r/sh);
+    gl.uniform1f(BU.sm,S.smooth/100);gl.uniform1f(BU.br,S.bright/100*.6);
+    const f=FILTERS.find(x=>x.v===S.filter)||FILTERS[0];const m=f.m;
+    gl.uniformMatrix3fv(BU.cm,false,[m[0],m[3],m[6],m[1],m[4],m[7],m[2],m[5],m[8]]);gl.uniform3fv(BU.co,f.o);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }else{
+    const dw=sw*s,dh=sh*s;ctx2.save();if(mir){ctx2.translate(W,0);ctx2.scale(-1,1)}
+    ctx2.drawImage(src,(W-dw)/2,(H-dh)/2,dw,dh);ctx2.restore();
+  }
 }
 requestAnimationFrame(draw);
 
 $('go').onclick=async()=>{
   $('err').textContent='';
   if(!navigator.mediaDevices?.getUserMedia){$('err').textContent='這個瀏覽器不能開相機。請用 https 網址，在 iPhone 的 Safari 打開。';return}
+  try{voice.ctx=new (window.AudioContext||window.webkitAudioContext)();voice.ctx.resume()}catch(e){}
   try{await startCam();$('start').style.display='none';
-    const m=await getMedia();if(m)showMedia(m);else $('file').click();
+    const m=await dbGet('media');if(m){const lm=await dbGet('lm');showMedia(m,m.type.startsWith('image')?(lm||undefined):null)}else $('file').click();
   }catch(e){$('err').textContent='沒辦法開啟相機或麥克風：'+(e.message||e.name)+'。請到 設定 > Safari 允許使用相機與麥克風。'}
 };
 $('flipBtn').onclick=async()=>{if(recorder?.state==='recording')return;facing=facing==='user'?'environment':'user';lens=null;try{await startCam()}catch(e){}};
@@ -328,8 +578,7 @@ function startRec(){
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   recorder.onstop=()=>{vs.getTracks().forEach(t=>t.stop());done()};
   recorder.start(1000);
-  $('rec').classList.add('on');$('rec').setAttribute('aria-label','停止錄影');
-  $('flipBtn').disabled=true;
+  $('rec').classList.add('on');$('rec').setAttribute('aria-label','停止錄影');$('flipBtn').disabled=true;
   t0=Date.now();$('timer').style.display='block';$('timer').textContent='00:00';
   tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('timer').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},250);
   navigator.wakeLock?.request('screen').then(w=>wake=w).catch(()=>{});
@@ -362,18 +611,23 @@ $('againBtn').onclick=()=>$('result').classList.remove('open');
 
 /* ---------- 設定 ---------- */
 $('pickBtn').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;S.show=true;S.iz=1;S.ix=0;S.iy=0;showMedia(f);await putMedia(f);save();e.target.value='';enterCrop()};
+$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';S.show=true;S.iz=1;S.ix=0;S.iy=0;save();
+  await dbPut('media',f);await dbPut('lm',null);await showMedia(f,undefined,enterCrop);applyLook()};
 $('setBtn').onclick=()=>$('settings').classList.add('open');
 $('closeSet').onclick=()=>$('settings').classList.remove('open');
+$('beautyBtn').onclick=()=>$('beauty').classList.add('open');
+$('closeBeauty').onclick=()=>$('beauty').classList.remove('open');
 $('cropBtn').onclick=enterCrop;
-$('size').oninput=e=>{S.w=+e.target.value;applyLook();save()};
-$('opacity').oninput=e=>{S.opacity=+e.target.value;applyLook();save()};
-for(const k of['listen','show','mirror'])$(k).onchange=e=>{S[k]=e.target.checked;applyLook();save()};
+for(const k of['size','opacity','smooth','bright'])$(k).oninput=e=>{S[k==='size'?'w':k]=+e.target.value;applyLook();save()};
+for(const k of['alive','react','show','mirror'])$(k).onchange=e=>{S[k]=e.target.checked;applyLook();save()};
 $('gridOn').onchange=e=>{S.grid=e.target.checked;applyLook();save()};
 $('safeOn').onchange=e=>{S.safe=e.target.checked;applyLook();save()};
 $('shape').onclick=e=>{const v=e.target.dataset?.v;if(v){S.shape=v;applyLook();save()}};
 $('delay').onclick=e=>{const v=e.target.dataset?.v;if(v!=null){S.delay=+v;applyLook();save()}};
+$('filters').onclick=e=>{const v=e.target.dataset?.v;if(v){S.filter=v;applyLook();save()}};
 $('resetPos').onclick=()=>{S.x=null;S.y=null;applyLook();save()};
+applyLook();
+if(location.hash==='#debug')window.__dbg={anim,portrait,S,voice};
 }
 </script>
 </body>
